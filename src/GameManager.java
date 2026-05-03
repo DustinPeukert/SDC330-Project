@@ -1,69 +1,57 @@
 /*
  * Name: Dustin
- * Date: 4/26/2026
- * Assignment: SDC330 Course Project - Week 3
+ * Date: 5/3/2026
+ * Assignment: SDC330 Course Project - Week 4
  *
- * This class manages the game collection for the program.
- * It stores all games in an ArrayList and handles adding,
- * viewing, updating, deleting, and viewing wishlist games.
-*/
+ * This class manages game actions for the program by calling
+ * the DatabaseManager methods.
+ */
 
+import java.sql.Connection;
 import java.util.ArrayList;
 
 public class GameManager {
-    private ArrayList<Game> Games;
+    private Connection Conn;
 
-    public GameManager() {
-        Games = new ArrayList<Game>();
+    public GameManager(Connection conn) {
+        Conn = conn;
     }
 
     public void addGame(Game game) {
-        Games.add(game);
-        System.out.println("Game added successfully.\n");
+        DatabaseManager.addGame(Conn, game);
     }
 
     public void viewGames() {
-        if (Games.isEmpty()) {
-            System.out.println("No games in library.\n");
-            return;
-        }
-
-        for (int i = 0; i < Games.size(); i++) {
-            System.out.println("Game #" + (i + 1));
-            System.out.println(Games.get(i));
-        }
-    }
-
-    public void updateGame(int index, Game updatedGame) {
-        if (index >= 0 && index < Games.size()) {
-            Games.set(index, updatedGame);
-            System.out.println("Game updated successfully.\n");
-        } else {
-            System.out.println("Invalid game selection.\n");
-        }
-    }
-
-    public void deleteGame(int index) {
-        if (index >= 0 && index < Games.size()) {
-            Games.remove(index);
-            System.out.println("Game deleted successfully.\n");
-        } else {
-            System.out.println("Invalid game selection.\n");
-        }
+        printGames(DatabaseManager.getOwnedGames(Conn), "Owned Games");
     }
 
     public void viewWishlist() {
-        boolean foundWishlist = false;
+        printGames(DatabaseManager.getWishlistGames(Conn), "Wishlist Games");
+    }
 
-        for (Game game : Games) {
-            if (!game.isOwned()) {
-                System.out.println(game);
-                foundWishlist = true;
-            }
+    public void viewAllGames() {
+        printGames(DatabaseManager.getAllGames(Conn), "All Games");
+    }
+
+    public void updateGame(int gameID, Game updatedGame) {
+        DatabaseManager.updateGame(Conn, gameID, updatedGame);
+    }
+
+    public void deleteGame(int gameID) {
+        DatabaseManager.deleteGame(Conn, gameID);
+    }
+
+    private void printGames(ArrayList<Game> games, String title) {
+        System.out.println("\n" + title + "\n");
+
+        if (games.isEmpty()) {
+            System.out.println("No games found.\n");
+            return;
         }
 
-        if (!foundWishlist) {
-            System.out.println("No games currently in wishlist.\n");
+        for (Game game : games) {
+            System.out.println(game);
+            System.out.println("--------------------------------");
         }
     }
 }
